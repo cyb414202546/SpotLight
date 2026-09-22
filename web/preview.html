@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spotlight Ultra HDR 预览</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #111;
+        color: #eee;
+      }
+      body {
+        max-width: 720px;
+        margin: 32px auto;
+        padding: 0 16px 48px;
+      }
+      img {
+        width: 100%;
+        height: auto;
+        background: #000;
+        display: block;
+      }
+      figure {
+        margin: 0 0 32px;
+      }
+      .hdr {
+        dynamic-range-limit: no-limit;
+      }
+      .sdr {
+        dynamic-range-limit: standard;
+      }
+      h1 {
+        font-size: 1.4rem;
+      }
+      h2 {
+        font-size: 1.05rem;
+        margin: 0 0 8px;
+      }
+      p,
+      figcaption {
+        color: #aaa;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Spotlight 三种亮度映射</h1>
+    <p>
+      同一张彩色测试图（灰 / 红 / 橙 / 黄 / 绿 / 蓝 / 紫），三档高光增益。iPhone 请用 Safari。普通 = 原来的默认曲线。
+    </p>
+
+    <figure>
+      <h2>1. 柔和 · 高光最多 2×</h2>
+      <img class="hdr" src="/out/sample_uhdr_soft.jpg?view=hdr" alt="柔和 HDR" />
+      <figcaption>只抬最亮高光，中间调几乎不动。</figcaption>
+    </figure>
+
+    <figure>
+      <h2>2. 普通 · 高光最多 4×</h2>
+      <img class="hdr" src="/out/sample_uhdr_normal.jpg?view=hdr" alt="普通 HDR" />
+      <figcaption>当前默认。线性 L≥0.50 开始抬，白点 2 档。</figcaption>
+    </figure>
+
+    <figure>
+      <h2>3. 明亮 · 高光最多 8×</h2>
+      <img class="hdr" src="/out/sample_uhdr_bright.jpg?view=hdr" alt="明亮 HDR" />
+      <figcaption>拐点更早、峰值更高，浅中间调也会亮一点。</figcaption>
+    </figure>
+
+    <figure>
+      <h2>SDR 对照（强制限制）</h2>
+      <img class="sdr" src="/out/sample_uhdr_normal.jpg?view=sdr" alt="SDR" />
+      <figcaption>普通档强制 SDR，三档底图相同。</figcaption>
+    </figure>
+  </body>
+</html>

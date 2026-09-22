@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Spotlight</title>
+    <link rel="stylesheet" href="/web/app.css?v=34" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+    <div class="glow glow-c" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="brand">
+        <h1>Spotlight</h1>
+        <p class="lede">A tool for converting SDR to Ultra HDR</p>
+      </div>
+      <p class="hdr-screen" id="hdr-screen" role="status" aria-live="polite">正在检测当前屏幕…</p>
+    </header>
+
+    <div class="shell">
+      <section class="deck" aria-label="上传与设置">
+        <div class="deck-main">
+          <label class="drop" id="drop" for="file">
+            <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple />
+            <span class="drop-mark" aria-hidden="true"></span>
+            <span class="drop-copy">
+              <strong>拖入照片，或点这里选择</strong>
+              <em>单张 / 批量 · JPEG PNG WebP · 最长边会缩到 4096</em>
+            </span>
+          </label>
+
+          <div class="row-actions">
+            <button type="button" class="ghost" id="clear" hidden>清空队列</button>
+          </div>
+
+          <ul class="queue" id="queue" hidden></ul>
+        </div>
+
+        <div class="deck-side">
+          <div class="block">
+            <div class="block-head">
+              <h2>提亮方式</h2>
+            </div>
+            <div class="chips chips-modes" id="modes" role="group" aria-label="提亮方式"></div>
+          </div>
+
+          <div class="block" id="segmenter-block" hidden>
+            <div class="block-head">
+              <h2>分割模型</h2>
+            </div>
+            <div class="chips chips-segmenters" id="segmenters" role="group" aria-label="分割模型"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <h2>亮度映射</h2>
+            </div>
+            <div class="chips" id="presets" role="group" aria-label="亮度映射"></div>
+          </div>
+
+          <button type="button" class="go" id="go">开始转换</button>
+        </div>
+      </section>
+
+      <section class="stage" aria-label="预览与下载">
+        <div class="stage-bar">
+          <div>
+            <h2>预览</h2>
+            <p class="sub" id="count">转换后会同时看到原图和 HDR</p>
+          </div>
+          <button type="button" class="ghost" id="zip" hidden>打包下载</button>
+        </div>
+        <div class="bar" id="bar" hidden><i id="bar-fill"></i></div>
+        <div class="empty" id="empty">
+          <p>还没有结果。</p>
+          <p>转换后每张图会先出原图，再出各档 HDR。支持 HDR 的手机请用系统浏览器打开。</p>
+        </div>
+        <div class="gallery" id="gallery"></div>
+        <p class="hint" id="status" role="status"></p>
+      </section>
+    </div>
+
+    <div class="dock">
+      <button type="button" class="go" id="go-dock">开始转换</button>
+    </div>
+
+    <div class="lightbox" id="lightbox" hidden>
+      <button type="button" class="lightbox-scrim" id="lightbox-scrim" aria-label="关闭预览"></button>
+      <div class="lightbox-sheet" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+        <button type="button" class="lightbox-close" id="lightbox-close" aria-label="关闭">✕</button>
+        <button type="button" class="lightbox-nav prev" id="lightbox-prev" aria-label="上一张">‹</button>
+        <button type="button" class="lightbox-nav next" id="lightbox-next" aria-label="下一张">›</button>
+        <div class="lightbox-stage">
+          <div class="badges">
+            <span class="badge" id="lightbox-badge">HDR</span>
+            <button type="button" class="badge gainmap-btn" id="lightbox-gainmap" hidden>GainMap</button>
+          </div>
+          <img id="lightbox-img" alt="" />
+        </div>
+        <div class="lightbox-bar">
+          <div class="meta">
+            <b id="lightbox-title">预览</b>
+            <span id="lightbox-meta"></span>
+          </div>
+          <div class="tools">
+            <button type="button" id="lightbox-toggle">看 SDR</button>
+            <button type="button" id="lightbox-download">下载</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subject" id="subject" hidden>
+      <button type="button" class="subject-scrim" id="subject-scrim" aria-label="取消框选"></button>
+      <div class="subject-sheet" id="subject-sheet" role="dialog" aria-modal="true" aria-labelledby="subject-title">
+        <div class="subject-bar">
+          <div>
+            <b id="subject-title">框选主体</b>
+            <span id="subject-hint">拖一个大致包住主体的框。点 + 可以再加一个。</span>
+          </div>
+          <button type="button" class="subject-close" id="subject-close" aria-label="取消">✕</button>
+        </div>
+        <div class="subject-tools" role="group" aria-label="选择方式">
+          <button type="button" class="tool" id="tool-rect" aria-pressed="true">拖框</button>
+          <button type="button" class="tool" id="tool-wand" aria-pressed="false">点选</button>
+          <button type="button" class="tool subject-add" id="subject-add" disabled title="保留当前主体，再框一个">
+            + 添加主体
+          </button>
+        </div>
+        <div class="subject-models-row">
+          <span class="subject-models-label">分割模型</span>
+          <div class="subject-models" id="subject-models" role="group" aria-label="分割模型"></div>
+        </div>
+        <div class="subject-stage" id="subject-stage">
+          <div class="subject-frame" id="subject-frame">
+            <img id="subject-img" alt="" draggable="false" />
+            <canvas id="subject-overlay"></canvas>
+            <div class="subject-progress" id="subject-progress" hidden>
+              <div class="subject-progress-card" role="status" aria-live="polite">
+                <div class="subject-progress-head">
+                  <span class="subject-spinner" aria-hidden="true"></span>
+                  <div>
+                    <b id="subject-progress-label">正在抠图</b>
+                    <span id="subject-progress-detail">CPU 推理时画面不会动，这是正常的</span>
+                  </div>
+                </div>
+                <div class="subject-progress-bar" id="subject-progress-bar"><i id="subject-progress-fill"></i></div>
+                <em id="subject-progress-clock">已用 0 秒</em>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="subject-foot">
+          <p id="subject-meta">在画面上拖出主体范围</p>
+          <div class="tools">
+            <button type="button" class="ghost" id="subject-reset">重选</button>
+            <button type="button" class="go subject-go" id="subject-ok" disabled>确认并转换</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gmap" id="gmap" hidden>
+      <button type="button" class="gmap-scrim" id="gmap-scrim" aria-label="关闭 Gain Map"></button>
+      <div class="gmap-sheet" role="dialog" aria-modal="true" aria-labelledby="gmap-title">
+        <div class="gmap-bar">
+          <div>
+            <b id="gmap-title">Gain Map</b>
+            <span id="gmap-status">拖动旋转</span>
+          </div>
+          <button type="button" class="gmap-close" id="gmap-close" aria-label="关闭">✕</button>
+        </div>
+        <canvas id="gmap-canvas"></canvas>
+      </div>
+    </div>
+
+    <script src="/web/gainmap.js?v=11"></script>
+    <script src="/web/app.js?v=34"></script>
+  </body>
+</html>
