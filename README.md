@@ -18,6 +18,21 @@
 
 这不是从 SDR 还原真实场景 HDR，只是按固定曲线把已有高光再抬亮。
 
+## 效果预览
+
+GitHub 是普通 SDR 页面，图片代理也会去掉 gain map，所以下面不是真正的 HDR 亮度。图里把高光曲线的结果压回 8-bit：超过 SDR 白色的部分会变成白。档位越高，窗口里变白的位置越靠左；花瓶和暗部保持不动。
+
+![转换前，以及柔和、普通、明亮三档高光提亮](docs/preview/highlight-compare.png)
+
+要在手机上看真实的 Ultra HDR，下载 JPEG 后用系统相册打开。GitHub 的图片预览只会显示和原图一样的 SDR 底图。
+
+- [转换前](docs/preview/before.jpg)
+- [柔和 · 2×](docs/preview/soft.jpg)
+- [普通 · 4×](docs/preview/normal.jpg)
+- [明亮 · 8×](docs/preview/bright.jpg)
+
+重新生成这组图：`uv run python docs/render_readme_preview.py`
+
 ## 运行
 
 本机用 [uv](https://docs.astral.sh/uv/) 管理 Python：
